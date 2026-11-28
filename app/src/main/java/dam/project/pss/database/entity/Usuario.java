@@ -1,8 +1,13 @@
+
 package dam.project.pss.database.entity;
 
 import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 @Entity(tableName = "usuarios")
 public class Usuario {
@@ -20,12 +25,26 @@ public class Usuario {
     private String rol;
     private String imagenDuiUri;
 
+    // Nuevos campos
+    private String fechaRegistro;
+    private String estadoCuenta;
+
     // Constructor por defecto requerido por Room
     public Usuario() {
     }
 
     @Ignore
-    public Usuario(String nombres, String apellidos, String dui, String telefono, String email, String password, String departamento, String rol, String imagenDuiUri) {
+    public Usuario(
+            String nombres,
+            String apellidos,
+            String dui,
+            String telefono,
+            String email,
+            String password,
+            String departamento,
+            String rol,
+            String imagenDuiUri
+    ) {
         this.nombres = nombres;
         this.apellidos = apellidos;
         this.dui = dui;
@@ -35,9 +54,18 @@ public class Usuario {
         this.departamento = departamento;
         this.rol = rol;
         this.imagenDuiUri = imagenDuiUri;
+
+        // Fecha y estado inicial de la cuenta
+        this.fechaRegistro = new SimpleDateFormat(
+                "yyyy-MM-dd HH:mm:ss",
+                Locale.getDefault()
+        ).format(new Date());
+
+        this.estadoCuenta = "ACTIVA";
     }
 
     // Getters y Setters
+
     public int getId() {
         return id;
     }
@@ -116,5 +144,21 @@ public class Usuario {
 
     public void setImagenDuiUri(String imagenDuiUri) {
         this.imagenDuiUri = imagenDuiUri;
+    }
+
+    public String getFechaRegistro() {
+        return fechaRegistro;
+    }
+
+    public void setFechaRegistro(String fechaRegistro) {
+        this.fechaRegistro = fechaRegistro;
+    }
+
+    public String getEstadoCuenta() {
+        return estadoCuenta;
+    }
+
+    public void setEstadoCuenta(String estadoCuenta) {
+        this.estadoCuenta = estadoCuenta;
     }
 }
