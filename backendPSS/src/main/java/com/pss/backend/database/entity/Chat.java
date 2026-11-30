@@ -24,12 +24,12 @@ public class Chat {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id", nullable = false)
-    private Usuario vendedor;
+    @JoinColumn(name = "vendedor_id", nullable = false)
+    private Vendedor vendedor;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id", nullable = false)
-    private Usuario comprador;
+    @JoinColumn(name = "comprador_id", nullable = false)
+    private Comprador comprador;
 
     @OneToMany(mappedBy = "chat", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Mensaje> mensajes = new ArrayList<>();
@@ -37,7 +37,7 @@ public class Chat {
     @Column(name = "is_active", nullable = false)
     private boolean isActive = true;
 
-    public Chat(Long id, Usuario vendedor, Usuario comprador, List<Mensaje> mensajes, boolean isActive) {
+    public Chat(Long id, Vendedor vendedor, Vendedor comprador, List<Mensaje> mensajes, boolean isActive) {
         this.id = id;
         this.vendedor = vendedor;
         this.comprador = comprador;
@@ -53,19 +53,19 @@ public class Chat {
         this.id = id;
     }
 
-    public Usuario getVendedor() {
+    public Vendedor getVendedor() {
         return vendedor;
     }
 
-    public void setVendedor(Usuario vendedor) {
+    public void setVendedor(Vendedor vendedor) {
         this.vendedor = vendedor;
     }
 
-    public Usuario getComprador() {
+    public Comprador getComprador() {
         return comprador;
     }
 
-    public void setComprador(Usuario comprador) {
+    public void setComprador(Comprador comprador) {
         this.comprador = comprador;
     }
 
@@ -83,6 +83,9 @@ public class Chat {
 
     public void setActive(boolean isActive) {
         this.isActive = isActive;
+    }
+
+    public Chat() {
     }
 
     

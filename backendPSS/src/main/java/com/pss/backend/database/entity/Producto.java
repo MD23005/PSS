@@ -27,12 +27,12 @@ public class Producto {
     private String descripcion;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id", nullable = false)
+    @JoinColumn(name = "categoria_id", nullable = false)
     private Categoria categoria;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id", nullable = false)
-    private Usuario vendedor;
+    @JoinColumn(name = "vendedor_id", nullable = false)
+    private Vendedor vendedor;
 
     @Column(nullable = false)
     private LocalDate fecha_subida;
@@ -45,7 +45,7 @@ public class Producto {
 
     // Constrcutores
 
-    public Producto(Long id, String nombre, String descripcion, Categoria categoria, Usuario vendedor,
+    public Producto(Long id, String nombre, String descripcion, Categoria categoria, Vendedor vendedor,
             LocalDate fecha_subida, String image_url, boolean en_subasta) {
         this.id = id;
         this.nombre = nombre;
@@ -95,11 +95,11 @@ public class Producto {
         this.categoria = categoria;
     }
 
-    public Usuario getVendedor() {
+    public Vendedor getVendedor() {
         return vendedor;
     }
 
-    public void setVendedor(Usuario vendedor) {
+    public void setVendedor(Vendedor vendedor) {
         this.vendedor = vendedor;
     }
 

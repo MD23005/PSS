@@ -51,4 +51,21 @@ dependencies {
 
     // Security & Encryption (BCrypt)
     implementation("at.favre.lib:bcrypt:0.10.2")
+
+    // Retrofit & OkHttp (Red)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.logging)
+    implementation(libs.gson)
+
+    // WorkManager (Sincronización)
+    implementation(libs.work.runtime)
+
+    // Security Crypto (Android Keystore / EncryptedSharedPreferences)
+    implementation(libs.security.crypto)
+
+    // Lifecycle (ViewModel & LiveData)
+    implementation(libs.lifecycle.viewmodel)
+    implementation(libs.lifecycle.livedata)
 }

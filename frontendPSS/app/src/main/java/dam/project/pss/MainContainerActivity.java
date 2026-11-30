@@ -7,6 +7,9 @@ import androidx.fragment.app.Fragment;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+import dam.project.pss.vendedor_backend.LoginFragment;
+import dam.project.pss.vendedor_backend.RegisterFragment;
+
 public class MainContainerActivity extends AppCompatActivity {
 
     private String rol;

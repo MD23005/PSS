@@ -33,9 +33,9 @@ public class Mensaje {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "emisor_id", nullable = false)
-    private Usuario emisor;
+    private Vendedor emisor;
 
-    public Mensaje(Long id, String contenido, LocalDateTime fechaEnvio, Chat chat, Usuario emisor) {
+    public Mensaje(Long id, String contenido, LocalDateTime fechaEnvio, Chat chat, Vendedor emisor) {
         this.id = id;
         this.contenido = contenido;
         this.fechaEnvio = fechaEnvio;
@@ -75,12 +75,15 @@ public class Mensaje {
         this.chat = chat;
     }
 
-    public Usuario getEmisor() {
+    public Vendedor getEmisor() {
         return emisor;
     }
 
-    public void setEmisor(Usuario emisor) {
+    public void setEmisor(Vendedor emisor) {
         this.emisor = emisor;
+    }
+
+    public Mensaje() {
     }
 
     

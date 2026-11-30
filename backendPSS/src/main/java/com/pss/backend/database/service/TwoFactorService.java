@@ -2,7 +2,7 @@ package com.pss.backend.database.service;
 
 import com.pss.backend.database.entity.Codigo2FA;
 import com.pss.backend.database.repository.Codigo2faRepository;
-import com.pss.backend.database.repository.UsuarioRepository;
+import com.pss.backend.database.repository.VendedorRepository;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -20,13 +20,13 @@ public class TwoFactorService {
     private static final int MAX_INTENTOS = 5;
 
     private final Codigo2faRepository codigo2faRepository;
-    private final UsuarioRepository usuarioRepository;
+    private final VendedorRepository usuarioRepository;
     private final JavaMailSender mailSender;
     private final SecureRandom secureRandom = new SecureRandom();
 
     public TwoFactorService(
             Codigo2faRepository codigo2faRepository,
-            UsuarioRepository usuarioRepository,
+            VendedorRepository usuarioRepository,
             JavaMailSender mailSender) {
         this.codigo2faRepository = codigo2faRepository;
         this.usuarioRepository = usuarioRepository;
@@ -42,7 +42,7 @@ public class TwoFactorService {
         String email = emailRaw.trim().toLowerCase();
 
         if (!usuarioRepository.existsByEmail(email)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no registrado en el sistema");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Vendedor no registrado en el sistema");
         }
 
         // Invalidar códigos previos sin usar para evitar códigos viejos activos
