@@ -15,7 +15,7 @@ public interface ProductoRepository extends JpaRepository<Producto, Long>{
 
     List<Producto> findByCategoriaId(Long id);
 
-    List<Producto> findByEnSubastaTrue();
+    List<Producto> findByenSubastaTrue();
 
-    List<Producto> findByVendedorId(Long id);
+    List<Producto> findByUsuarioId(Long id);
 }

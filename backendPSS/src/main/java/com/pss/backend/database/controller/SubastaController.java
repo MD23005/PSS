@@ -67,11 +67,11 @@ public class SubastaController {
 
     // Obtener subastas de un vendedor
     @GetMapping("/vendedor/{vendedorId}")
-    public ResponseEntity<List<SubastaResponse>> listarPorVendedor(
+    public ResponseEntity<List<SubastaResponse>> listarPorUsuario(
             @PathVariable Long vendedorId) {
 
         List<SubastaResponse> subastas =
-                subastaService.listarPorVendedor(vendedorId)
+                subastaService.listarPorUsuario(vendedorId)
                         .stream()
                         .map(this::convertirDTO)
                         .toList();
@@ -95,12 +95,12 @@ public class SubastaController {
 
     // Obtener subastas de un vendedor por estado
     @GetMapping("/vendedor/{vendedorId}/estado/{estado}")
-    public ResponseEntity<List<SubastaResponse>> listarPorVendedorYEstado(
+    public ResponseEntity<List<SubastaResponse>> listarPorUsuarioYEstado(
             @PathVariable Long vendedorId,
             @PathVariable EstadoSubasta estado) {
 
         List<SubastaResponse> subastas =
-                subastaService.listarPorVendedorYEstado(
+                subastaService.listarPorUsuarioYEstado(
                         vendedorId, estado)
                         .stream()
                         .map(this::convertirDTO)
@@ -124,7 +124,7 @@ public class SubastaController {
 
         return new SubastaResponse(
                 subasta.getId(),
-                subasta.getVendedor().getId(),
+                subasta.getUsuario().getId(),
                 subasta.getProducto().getId(),
                 subasta.getPrecioInicial(),
                 subasta.getPrecioActual(),

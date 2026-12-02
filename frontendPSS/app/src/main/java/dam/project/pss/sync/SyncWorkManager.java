@@ -3,7 +3,6 @@ package dam.project.pss.sync;
 import android.content.Context;
 
 import androidx.work.Constraints;
-
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.ExistingWorkPolicy;
 import androidx.work.NetworkType;
@@ -13,7 +12,7 @@ import androidx.work.WorkManager;
 
 import java.util.concurrent.TimeUnit;
 
-import dam.project.pss.sync.workers.VendedorSyncWorker;
+import dam.project.pss.sync.workers.UsuarioSyncWorker;
 
 public class SyncWorkManager {
 
@@ -25,7 +24,7 @@ public class SyncWorkManager {
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build();
 
-        OneTimeWorkRequest syncRequest = new OneTimeWorkRequest.Builder(VendedorSyncWorker.class)
+        OneTimeWorkRequest syncRequest = new OneTimeWorkRequest.Builder(UsuarioSyncWorker.class)
                 .setConstraints(constraints)
                 .build();
 
@@ -43,7 +42,7 @@ public class SyncWorkManager {
                 .build();
 
         PeriodicWorkRequest periodicSyncRequest = new PeriodicWorkRequest.Builder(
-                VendedorSyncWorker.class, 15, TimeUnit.MINUTES)
+                UsuarioSyncWorker.class, 15, TimeUnit.MINUTES)
                 .setConstraints(constraints)
                 .build();
 

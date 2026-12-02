@@ -2,11 +2,11 @@ package com.pss.backend.database.service;
 
 import com.pss.backend.database.entity.Oferta;
 import com.pss.backend.database.entity.Subasta;
-import com.pss.backend.database.entity.Comprador;
+import com.pss.backend.database.entity.Usuario;
 import com.pss.backend.database.entity.EstadoSubasta;
 
 import com.pss.backend.database.repository.OfertaRepository;
-import com.pss.backend.database.repository.CompradorRepository;
+import com.pss.backend.database.repository.UsuarioRepository;
 
 import jakarta.persistence.EntityNotFoundException;
 
@@ -22,11 +22,11 @@ import java.util.Optional;
 public class OfertaService {
 
     private final OfertaRepository ofertaRepository;
-    private final CompradorRepository compradorRepository;
+    private final UsuarioRepository compradorRepository;
 
     public OfertaService(
             OfertaRepository ofertaRepository,
-            CompradorRepository compradorRepository) {
+            UsuarioRepository compradorRepository) {
 
         this.ofertaRepository = ofertaRepository;
         this.compradorRepository = compradorRepository;
@@ -44,9 +44,9 @@ public class OfertaService {
                 .orElseThrow(() ->
                         new EntityNotFoundException("Subasta no encontrada"));
 
-        Comprador comprador = compradorRepository.findById(compradorId)
+        Usuario comprador = compradorRepository.findById(compradorId)
                 .orElseThrow(() ->
-                        new EntityNotFoundException("Comprador no encontrado"));
+                        new EntityNotFoundException("Usuario no encontrado"));
 
         LocalDateTime ahora = LocalDateTime.now();
 
@@ -88,7 +88,7 @@ public class OfertaService {
         Oferta oferta = new Oferta();
 
         oferta.setSubasta(subasta);
-        oferta.setComprador(comprador);
+        oferta.setUsuario(comprador);
         oferta.setMonto(monto);
         oferta.setFechaHora(ahora);
 
@@ -124,9 +124,9 @@ public class OfertaService {
 
     // Obtener las ofertas realizadas por un comprador
     @Transactional(readOnly = true)
-    public List<Oferta> listarOfertasPorComprador(Long compradorId) {
+    public List<Oferta> listarOfertasPorUsuario(Long compradorId) {
         return ofertaRepository
-                .findByCompradorIdOrderByFechaHoraDesc(compradorId);
+                .findByUsuarioIdOrderByFechaHoraDesc(compradorId);
     }
 
     // Obtener la oferta más alta de una subasta
@@ -145,12 +145,12 @@ public class OfertaService {
 
     // Obtener las ofertas de un comprador en una subasta
     @Transactional(readOnly = true)
-    public List<Oferta> listarOfertasPorCompradorYSubasta(
+    public List<Oferta> listarOfertasPorUsuarioYSubasta(
             Long subastaId,
             Long compradorId) {
 
         return ofertaRepository
-                .findBySubastaIdAndCompradorIdOrderByFechaHoraDesc(
+                .findBySubastaIdAndUsuarioIdOrderByFechaHoraDesc(
                         subastaId, compradorId);
     }
 }

@@ -79,11 +79,11 @@ public class OfertaController {
 
     // Obtener ofertas de un comprador
     @GetMapping("/comprador/{compradorId}")
-    public ResponseEntity<List<OfertaResponse>> listarPorComprador(
+    public ResponseEntity<List<OfertaResponse>> listarPorUsuario(
             @PathVariable Long compradorId) {
 
         List<OfertaResponse> ofertas =
-                ofertaService.listarOfertasPorComprador(compradorId)
+                ofertaService.listarOfertasPorUsuario(compradorId)
                         .stream()
                         .map(this::convertirDTO)
                         .toList();
@@ -119,12 +119,12 @@ public class OfertaController {
 
     // Obtener ofertas de un comprador en una subasta
     @GetMapping("/subasta/{subastaId}/comprador/{compradorId}")
-    public ResponseEntity<List<OfertaResponse>> listarPorCompradorYSubasta(
+    public ResponseEntity<List<OfertaResponse>> listarPorUsuarioYSubasta(
             @PathVariable Long subastaId,
             @PathVariable Long compradorId) {
 
         List<OfertaResponse> ofertas =
-                ofertaService.listarOfertasPorCompradorYSubasta(
+                ofertaService.listarOfertasPorUsuarioYSubasta(
                         subastaId, compradorId)
                         .stream()
                         .map(this::convertirDTO)
@@ -139,7 +139,7 @@ public class OfertaController {
         return new OfertaResponse(
                 oferta.getId(),
                 oferta.getSubasta().getId(),
-                oferta.getComprador().getId(),
+                oferta.getUsuario().getId(),
                 oferta.getMonto(),
                 oferta.getFechaHora()
         );

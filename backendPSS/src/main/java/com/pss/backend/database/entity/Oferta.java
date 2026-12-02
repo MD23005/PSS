@@ -27,7 +27,7 @@ public class Oferta {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "comprador_id", nullable = false)
-    private Comprador comprador;
+    private Usuario comprador;
 
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal monto;
@@ -35,7 +35,7 @@ public class Oferta {
     @Column(nullable = false)
     private LocalDateTime fechaHora;
 
-    public Oferta(Long id, Subasta subasta, Comprador comprador, BigDecimal monto, LocalDateTime fechaHora) {
+    public Oferta(Long id, Subasta subasta, Usuario comprador, BigDecimal monto, LocalDateTime fechaHora) {
         this.id = id;
         this.subasta = subasta;
         this.comprador = comprador;
@@ -62,11 +62,11 @@ public class Oferta {
         this.subasta = subasta;
     }
 
-    public Comprador getComprador() {
+    public Usuario getUsuario() {
         return comprador;
     }
 
-    public void setComprador(Comprador comprador) {
+public void setUsuario(Usuario comprador) {
         this.comprador = comprador;
     }
 

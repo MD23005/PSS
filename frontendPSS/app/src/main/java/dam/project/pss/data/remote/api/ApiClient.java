@@ -15,7 +15,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 public class ApiClient {
 
-    private static final String BASE_URL = "http://10.0.2.2:8080/"; // IP para emulador Android apuntando a Spring Boot local
+    private static final String BASE_URL = "http://127.0.0.1:8080/"; // IP para emulador Android apuntando a Spring Boot local
     private static Retrofit retrofit;
 
     public static synchronized Retrofit getClient(Context context) {
@@ -60,7 +60,7 @@ public class ApiClient {
         return getClient(context).create(AuthApiService.class);
     }
 
-    public static VendedorApiService getVendedorApiService(Context context) {
-        return getClient(context).create(VendedorApiService.class);
+    public static UsuarioApiService getUsuarioApiService(Context context) {
+        return getClient(context).create(UsuarioApiService.class);
     }
 }

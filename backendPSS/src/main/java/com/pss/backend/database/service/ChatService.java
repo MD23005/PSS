@@ -5,9 +5,9 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.pss.backend.database.entity.Chat;
-import com.pss.backend.database.entity.Vendedor;
+import com.pss.backend.database.entity.Usuario;
 import com.pss.backend.database.repository.ChatRepository;
-import com.pss.backend.database.repository.VendedorRepository;
+import com.pss.backend.database.repository.UsuarioRepository;
 
 import jakarta.transaction.Transactional;
 
@@ -15,11 +15,11 @@ import jakarta.transaction.Transactional;
 public class ChatService {
 
     private final ChatRepository chatRepository;
-    private final VendedorRepository usuarioRepository;
+    private final UsuarioRepository usuarioRepository;
 
     public ChatService(
             ChatRepository chatRepository,
-            VendedorRepository usuarioRepository) {
+            UsuarioRepository usuarioRepository) {
         this.chatRepository = chatRepository;
         this.usuarioRepository = usuarioRepository;
     }
@@ -33,11 +33,11 @@ public class ChatService {
                     "Un usuario no puede crear un chat consigo mismo");
         }
 
-        Vendedor vendedor = usuarioRepository.findById(vendedorId)
-                .orElseThrow(() -> new IllegalArgumentException("Vendedor no encontrado"));
+        Usuario vendedor = usuarioRepository.findById(vendedorId)
+                .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
 
-        Vendedor comprador = usuarioRepository.findById(compradorId)
-                .orElseThrow(() -> new IllegalArgumentException("Comprador no encontrado"));
+        Usuario comprador = usuarioRepository.findById(compradorId)
+                .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
 
         Chat chat = new Chat();
         chat.setVendedor(vendedor);
@@ -49,13 +49,13 @@ public class ChatService {
 
     // Obtener todos los chats activos de un usuario
     @Transactional
-    public List<Chat> obtenerChatsVendedor(Long usuarioId) {
+    public List<Chat> obtenerChatsUsuario(Long usuarioId) {
 
         if (!usuarioRepository.existsById(usuarioId)) {
-            throw new IllegalArgumentException("Vendedor no encontrado");
+            throw new IllegalArgumentException("Usuario no encontrado");
         }
 
-        return chatRepository.findChatsByVendedorId(usuarioId);
+        return chatRepository.findChatsByUsuarioId(usuarioId);
     }
 
     // Obtener un chat por su ID

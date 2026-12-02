@@ -24,7 +24,7 @@ public class CategoriaService {
             throw new IllegalArgumentException("El nombre no debe estar vacío");
         }
 
-        categoria.setIs_active(true);
+        categoria.setisActive(true);
         return repository.save(categoria);
     }
 
@@ -37,7 +37,7 @@ public class CategoriaService {
 
         Categoria cat = opCategoria.get();
 
-        cat.setIs_active(false);
+        cat.setisActive(false);
         repository.save(cat);
     }
 }

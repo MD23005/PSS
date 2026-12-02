@@ -5,6 +5,7 @@
     <uses-permission android:name="android.permission.INTERNET"/>
 
     <application
+        android:usesCleartextTraffic="true"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -25,6 +26,38 @@
             </intent-filter>
         </activity>
         <activity android:screenOrientation="portrait" android:name=".MainContainerActivity"/>
+
+        <!-- Actividad del módulo vendedor -->
+        <activity
+            android:name=".vendedor.VendedorHomeActivity"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".vendedor.VendedorArticulosActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- Actividades del módulo comprador -->
+        <activity
+            android:name=".buyer.BuyerHomeActivity"
+            android:exported="true" />
+
+        <activity
+            android:name=".buyer.BuyerProductDetailActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".buyer.BuyerMakeBidActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".buyer.BuyerMyBidsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".buyer.BuyerProfileActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

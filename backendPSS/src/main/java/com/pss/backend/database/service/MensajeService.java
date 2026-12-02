@@ -7,10 +7,10 @@ import org.springframework.stereotype.Service;
 
 import com.pss.backend.database.entity.Chat;
 import com.pss.backend.database.entity.Mensaje;
-import com.pss.backend.database.entity.Vendedor;
+import com.pss.backend.database.entity.Usuario;
 import com.pss.backend.database.repository.ChatRepository;
 import com.pss.backend.database.repository.MensajeRepository;
-import com.pss.backend.database.repository.VendedorRepository;
+import com.pss.backend.database.repository.UsuarioRepository;
 
 import jakarta.transaction.Transactional;
 
@@ -19,12 +19,12 @@ public class MensajeService {
 
     private final MensajeRepository mensajeRepository;
     private final ChatRepository chatRepository;
-    private final VendedorRepository usuarioRepository;
+    private final UsuarioRepository usuarioRepository;
 
     public MensajeService(
             MensajeRepository mensajeRepository,
             ChatRepository chatRepository,
-            VendedorRepository usuarioRepository) {
+            UsuarioRepository usuarioRepository) {
         this.mensajeRepository = mensajeRepository;
         this.chatRepository = chatRepository;
         this.usuarioRepository = usuarioRepository;
@@ -45,8 +45,8 @@ public class MensajeService {
             throw new IllegalArgumentException("El chat no está activo");
         }
 
-        Vendedor emisor = usuarioRepository.findById(emisorId)
-                .orElseThrow(() -> new IllegalArgumentException("Vendedor no encontrado"));
+        Usuario emisor = usuarioRepository.findById(emisorId)
+                .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
 
         // Verificar que el emisor pertenezca al chat
         boolean perteneceAlChat =

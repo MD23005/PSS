@@ -32,10 +32,10 @@ public class ChatController {
 
     // Obtener todos los chats de un usuario
     @GetMapping("/usuario/{usuarioId}")
-    public ResponseEntity<List<Chat>> obtenerChatsVendedor(
+    public ResponseEntity<List<Chat>> obtenerChatsUsuario(
             @PathVariable Long usuarioId) {
 
-        List<Chat> chats = service.obtenerChatsVendedor(usuarioId);
+        List<Chat> chats = service.obtenerChatsUsuario(usuarioId);
 
         return ResponseEntity.ok(chats);
     }

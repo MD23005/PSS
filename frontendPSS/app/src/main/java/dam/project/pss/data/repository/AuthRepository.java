@@ -2,16 +2,19 @@ package dam.project.pss.data.repository;
 
 import android.content.Context;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import dam.project.pss.data.remote.api.ApiClient;
 import dam.project.pss.data.remote.api.AuthApiService;
 import dam.project.pss.data.remote.dto.request.LoginRequest;
-import dam.project.pss.data.remote.dto.request.VerifyOtpRequest;
 import dam.project.pss.data.remote.dto.response.ApiResponse;
 import dam.project.pss.data.remote.dto.response.AuthResponse;
+import dam.project.pss.data.remote.dto.response.TwoFactorResponse;
 import dam.project.pss.database.AppDatabase;
 import dam.project.pss.database.AppExecutors;
-import dam.project.pss.database.dao.VendedorDao;
-import dam.project.pss.database.entity.Vendedor;
+import dam.project.pss.database.dao.UsuarioDao;
+import dam.project.pss.database.entity.Usuario;
 import dam.project.pss.netutils.internetVerifier;
 import dam.project.pss.security.BCryptUtils;
 import dam.project.pss.session.SessionManager;
@@ -19,6 +22,9 @@ import dam.project.pss.utils.Result;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
+import com.google.gson.Gson;
+import android.util.Log;
+import java.io.IOException;
 
 public class AuthRepository {
 
@@ -28,13 +34,13 @@ public class AuthRepository {
 
     private final Context context;
     private final AuthApiService authApiService;
-    private final VendedorDao vendedorDao;
+    private final UsuarioDao usuarioDao;
     private final SessionManager sessionManager;
 
     public AuthRepository(Context context) {
         this.context = context.getApplicationContext();
         this.authApiService = ApiClient.getAuthApiService(this.context);
-        this.vendedorDao = AppDatabase.getInstance(this.context).vendedorDao();
+        this.usuarioDao = AppDatabase.getInstance(this.context).usuarioDao();
         this.sessionManager = SessionManager.getInstance(this.context);
     }
 
@@ -51,85 +57,184 @@ public class AuthRepository {
         }
     }
 
-    private void loginOnline(String email, String password, AuthCallback<AuthResponse> callback) {
+    private void loginOnline(String email, String password,
+                             AuthCallback<AuthResponse> callback) {
+
         LoginRequest request = new LoginRequest(email, password);
-        authApiService.login(request).enqueue(new Callback<ApiResponse<AuthResponse>>() {
+
+        authApiService.login(request).enqueue(
+                new Callback<AuthResponse>() {
+
+                    @Override
+                    public void onResponse(
+                            Call<AuthResponse> call,
+                            Response<AuthResponse> response) {
+
+                        // Registrar información de la respuesta HTTP
+                        Log.d("LOGIN_API", "Código HTTP: " + response.code());
+
+                        // Comprobar si la respuesta HTTP fue exitosa
+                        if (!response.isSuccessful()) {
+
+                            String errorMessage = "Error HTTP " + response.code();
+
+                            try {
+                                if (response.errorBody() != null) {
+                                    String errorBody = response.errorBody().string();
+
+                                    Log.e("LOGIN_API", "Error del servidor: " + errorBody);
+
+                                    if (!errorBody.trim().isEmpty()) {
+                                        errorMessage += ": " + errorBody;
+                                    }
+                                }
+                            } catch (IOException e) {
+                                Log.e("LOGIN_API", "No se pudo leer errorBody", e);
+                            }
+
+                            callback.onResult(Result.error(errorMessage));
+                            return;
+                        }
+
+                        // Obtener directamente el AuthResponse
+                        AuthResponse authData = response.body();
+
+                        if (authData == null) {
+                            Log.e("LOGIN_API", "El servidor devolvió un body nulo");
+
+                            callback.onResult(
+                                    Result.error("El servidor devolvió una respuesta vacía")
+                            );
+                            return;
+                        }
+
+                        // Registrar información de autenticación
+                        Log.d("LOGIN_API", "Mensaje: " + authData.getMessage());
+                        Log.d("LOGIN_API", "Cloud User ID: " + authData.getCloudUserId());
+
+                        // Credenciales válidas: iniciar el proceso 2FA
+                        enviarCodigo2FA(email, result2FA -> {
+
+                            if (result2FA == null) {
+                                callback.onResult(
+                                        Result.error("No se recibió respuesta del servicio 2FA")
+                                );
+                                return;
+                            }
+
+                            if (result2FA.isSuccess()) {
+
+                                authData.setRequiresOtp(true);
+
+                                Log.d("LOGIN_API", "Login correcto. Código 2FA enviado.");
+
+                                callback.onResult(Result.success(authData));
+
+                            } else {
+
+                                String message = result2FA.getMessage();
+
+                                if (message == null || message.trim().isEmpty()) {
+                                    message = "No se pudo completar el envío del código 2FA";
+                                }
+
+                                Log.e("LOGIN_API", "Error 2FA: " + message);
+
+                                callback.onResult(Result.error(message));
+                            }
+                        });
+                    }
+                    @Override
+                    public void onFailure(
+                            Call<AuthResponse> call,
+                            Throwable t) {
+
+                        Log.e("LOGIN_API",
+                                "Falló la conexión con el servidor. Se intentará login offline.",
+                                t);
+
+                        // Fallback a autenticación local
+                        loginOfflinePasswordCheck(email, password, callback);
+                    }
+                });
+            }
+
+    public void enviarCodigo2FA(String email, AuthCallback<TwoFactorResponse> callback) {
+        Map<String, String> body = new HashMap<>();
+        body.put("email", email);
+
+        authApiService.enviarCodigo2FA(body).enqueue(new Callback<TwoFactorResponse>() {
             @Override
-            public void onResponse(Call<ApiResponse<AuthResponse>> call, Response<ApiResponse<AuthResponse>> response) {
-                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
-                    AuthResponse authData = response.body().getData();
-                    callback.onResult(Result.success(authData));
+            public void onResponse(Call<TwoFactorResponse> call, Response<TwoFactorResponse> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onResult(Result.success(response.body()));
                 } else {
-                    String msg = response.body() != null ? response.body().getMessage() : "Error en autenticación remota";
-                    // Fallback a offline en caso de falla de servidor
-                    loginOfflinePasswordCheck(email, password, callback);
+                    callback.onResult(Result.error("No se pudo enviar el código 2FA al correo"));
                 }
             }
 
             @Override
-            public void onFailure(Call<ApiResponse<AuthResponse>> call, Throwable t) {
-                // Fallback a autenticación offline si falla la conexión
-                loginOfflinePasswordCheck(email, password, callback);
+            public void onFailure(Call<TwoFactorResponse> call, Throwable t) {
+                callback.onResult(Result.error("Error al enviar código 2FA: " + t.getMessage(), t));
             }
         });
     }
 
     public void verifyOtp(String email, String otpCode, AuthCallback<AuthResponse> callback) {
-        VerifyOtpRequest request = new VerifyOtpRequest(email, otpCode);
-        authApiService.verifyOtp(request).enqueue(new Callback<ApiResponse<AuthResponse>>() {
+        Map<String, String> body = new HashMap<>();
+        body.put("email", email);
+        body.put("codigo", otpCode);
+
+        authApiService.verificarCodigo2FA(body).enqueue(new Callback<TwoFactorResponse>() {
             @Override
-            public void onResponse(Call<ApiResponse<AuthResponse>> call, Response<ApiResponse<AuthResponse>> response) {
-                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
-                    AuthResponse authData = response.body().getData();
-                    if (authData != null && authData.getToken() != null) {
-                        AppExecutors.getInstance().diskIO().execute(() -> {
-                            Vendedor localVendedor = vendedorDao.getByEmail(email);
-                            int localId = localVendedor != null ? localVendedor.getId() : -1;
+            public void onResponse(Call<TwoFactorResponse> call, Response<TwoFactorResponse> response) {
+                if (response.isSuccessful() && response.body() != null && response.body().isVerificado()) {
+                    AppExecutors.getInstance().diskIO().execute(() -> {
+                        Usuario localUsuario = usuarioDao.getByEmail(email);
+                        int localId = localUsuario != null ? localUsuario.getId() : -1;
+                        Long cloudId = localUsuario != null ? localUsuario.getIdNube() : null;
+                        String rol = localUsuario != null && localUsuario.getRol() != null ? localUsuario.getRol() : "vendedor";
 
-                            if (localVendedor != null && authData.getCloudUserId() != null) {
-                                localVendedor.setIdNube(authData.getCloudUserId());
-                                vendedorDao.update(localVendedor);
-                            }
+                        AuthResponse authData = new AuthResponse(false, "token_online_placeholder", "2FA verificado exitosamente", cloudId, rol);
 
-                            sessionManager.createOnlineSession(
-                                    localId,
-                                    authData.getCloudUserId(),
-                                    email,
-                                    authData.getRol() != null ? authData.getRol() : "vendedor",
-                                    authData.getToken()
-                            );
+                        sessionManager.createOnlineSession(
+                                localId,
+                                cloudId,
+                                email,
+                                rol,
+                                authData.getToken()
+                        );
 
-                            AppExecutors.getInstance().mainThread().execute(() ->
-                                    callback.onResult(Result.success(authData)));
-                        });
-                    } else {
-                        callback.onResult(Result.error("Token no recibido del servidor."));
-                    }
+                        AppExecutors.getInstance().mainThread().execute(() ->
+                                callback.onResult(Result.success(authData)));
+                    });
                 } else {
-                    String errorMsg = response.body() != null ? response.body().getMessage() : "Código OTP inválido.";
-                    callback.onResult(Result.error(errorMsg));
+                    String msg = response.body() != null && response.body().getMensaje() != null
+                            ? response.body().getMensaje()
+                            : "Código 2FA incorrecto o expirado";
+                    callback.onResult(Result.error(msg));
                 }
             }
 
             @Override
-            public void onFailure(Call<ApiResponse<AuthResponse>> call, Throwable t) {
-                callback.onResult(Result.error("Error al conectar con el servidor para validar OTP: " + t.getMessage(), t));
+            public void onFailure(Call<TwoFactorResponse> call, Throwable t) {
+                callback.onResult(Result.error("Error al conectar con el servidor para validar 2FA: " + t.getMessage(), t));
             }
         });
     }
 
     private void loginOfflinePasswordCheck(String email, String password, AuthCallback<AuthResponse> callback) {
         AppExecutors.getInstance().diskIO().execute(() -> {
-            Vendedor vendedor = vendedorDao.getByEmail(email);
+            Usuario usuario = usuarioDao.getByEmail(email);
 
-            if (vendedor == null) {
+            if (usuario == null) {
                 AppExecutors.getInstance().mainThread().execute(() ->
                         callback.onResult(Result.error("Usuario no registrado localmente.")));
                 return;
             }
 
-            boolean passwordValid = BCryptUtils.verify(password, vendedor.getPassword())
-                    || password.equals(vendedor.getPassword());
+            boolean passwordValid = BCryptUtils.verify(password, usuario.getPassword())
+                    || password.equals(usuario.getPassword());
 
             if (!passwordValid) {
                 AppExecutors.getInstance().mainThread().execute(() ->
@@ -138,7 +243,7 @@ public class AuthRepository {
             }
 
             // Credenciales válidas: indicar que requiere PIN local
-            AuthResponse offlineResponse = new AuthResponse(true, null, "Contraseña correcta. Requiere PIN local.", vendedor.getIdNube(), vendedor.getRol());
+            AuthResponse offlineResponse = new AuthResponse(true, null, "Contraseña correcta. Requiere PIN local.", usuario.getIdNube(), usuario.getRol());
             AppExecutors.getInstance().mainThread().execute(() ->
                     callback.onResult(Result.success(offlineResponse)));
         });
@@ -146,23 +251,23 @@ public class AuthRepository {
 
     public void verifyLocalPinAndStartSession(String email, String pin, AuthCallback<Boolean> callback) {
         AppExecutors.getInstance().diskIO().execute(() -> {
-            Vendedor vendedor = vendedorDao.getByEmail(email);
+            Usuario usuario = usuarioDao.getByEmail(email);
 
-            if (vendedor == null || vendedor.getPin() == null) {
+            if (usuario == null || usuario.getPin() == null) {
                 AppExecutors.getInstance().mainThread().execute(() ->
                         callback.onResult(Result.error("No existe PIN configurado localmente.")));
                 return;
             }
 
-            boolean pinValid = BCryptUtils.verify(pin, vendedor.getPin())
-                    || pin.equals(vendedor.getPin());
+            boolean pinValid = BCryptUtils.verify(pin, usuario.getPin())
+                    || pin.equals(usuario.getPin());
 
             if (pinValid) {
                 sessionManager.createOfflineSession(
-                        vendedor.getId(),
-                        vendedor.getIdNube(),
-                        vendedor.getEmail(),
-                        vendedor.getRol() != null ? vendedor.getRol() : "vendedor"
+                        usuario.getId(),
+                        usuario.getIdNube(),
+                        usuario.getEmail(),
+                        usuario.getRol() != null ? usuario.getRol() : "vendedor"
                 );
                 AppExecutors.getInstance().mainThread().execute(() ->
                         callback.onResult(Result.success(true)));

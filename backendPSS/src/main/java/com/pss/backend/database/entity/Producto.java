@@ -32,7 +32,7 @@ public class Producto {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "vendedor_id", nullable = false)
-    private Vendedor vendedor;
+    private Usuario vendedor;
 
     @Column(nullable = false)
     private LocalDate fecha_subida;
@@ -41,12 +41,12 @@ public class Producto {
     private String image_url;
 
     @Column(nullable = false)
-    private boolean en_subasta = false;
+    private boolean enSubasta = false;
 
     // Constrcutores
 
-    public Producto(Long id, String nombre, String descripcion, Categoria categoria, Vendedor vendedor,
-            LocalDate fecha_subida, String image_url, boolean en_subasta) {
+    public Producto(Long id, String nombre, String descripcion, Categoria categoria, Usuario vendedor,
+            LocalDate fecha_subida, String image_url, boolean enSubasta) {
         this.id = id;
         this.nombre = nombre;
         this.descripcion = descripcion;
@@ -54,7 +54,7 @@ public class Producto {
         this.vendedor = vendedor;
         this.fecha_subida = fecha_subida;
         this.image_url = image_url;
-        this.en_subasta = en_subasta;
+        this.enSubasta = enSubasta;
     }
 
     public Producto() {
@@ -95,11 +95,11 @@ public class Producto {
         this.categoria = categoria;
     }
 
-    public Vendedor getVendedor() {
+    public Usuario getUsuario() {
         return vendedor;
     }
 
-    public void setVendedor(Vendedor vendedor) {
+    public void setUsuario(Usuario vendedor) {
         this.vendedor = vendedor;
     }
 
@@ -119,12 +119,12 @@ public class Producto {
         this.image_url = image_url;
     }
 
-    public boolean isEn_subasta() {
-        return en_subasta;
+    public boolean isenSubasta() {
+        return enSubasta;
     }
 
-    public void setEn_subasta(boolean en_subasta) {
-        this.en_subasta = en_subasta;
+    public void setenSubasta(boolean enSubasta) {
+        this.enSubasta = enSubasta;
     }
 
     

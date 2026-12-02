@@ -1,12 +1,12 @@
 package com.pss.backend.database.service;
 
 import com.pss.backend.database.entity.Subasta;
-import com.pss.backend.database.entity.Vendedor;
+import com.pss.backend.database.entity.Usuario;
 import com.pss.backend.database.entity.Producto;
 import com.pss.backend.database.entity.EstadoSubasta;
 
 import com.pss.backend.database.repository.SubastaRepository;
-import com.pss.backend.database.repository.VendedorRepository;
+import com.pss.backend.database.repository.UsuarioRepository;
 import com.pss.backend.database.repository.ProductoRepository;
 
 import jakarta.persistence.EntityNotFoundException;
@@ -22,12 +22,12 @@ import java.util.List;
 public class SubastaService {
 
     private final SubastaRepository subastaRepository;
-    private final VendedorRepository vendedorRepository;
+    private final UsuarioRepository vendedorRepository;
     private final ProductoRepository productoRepository;
 
     public SubastaService(
             SubastaRepository subastaRepository,
-            VendedorRepository vendedorRepository,
+            UsuarioRepository vendedorRepository,
             ProductoRepository productoRepository) {
 
         this.subastaRepository = subastaRepository;
@@ -44,9 +44,9 @@ public class SubastaService {
             LocalDateTime fechaHoraInicio,
             LocalDateTime fechaHoraFinalizacion) {
 
-        Vendedor vendedor = vendedorRepository.findById(vendedorId)
+        Usuario vendedor = vendedorRepository.findById(vendedorId)
                 .orElseThrow(() ->
-                        new EntityNotFoundException("Vendedor no encontrado"));
+                        new EntityNotFoundException("Usuario no encontrado"));
 
         Producto producto = productoRepository.findById(productoId)
                 .orElseThrow(() ->
@@ -81,7 +81,7 @@ public class SubastaService {
 
         Subasta subasta = new Subasta();
 
-        subasta.setVendedor(vendedor);
+        subasta.setUsuario(vendedor);
         subasta.setProducto(producto);
         subasta.setPrecioInicial(precioInicial);
         subasta.setPrecioActual(precioInicial);
@@ -108,8 +108,8 @@ public class SubastaService {
 
     // Obtener subastas de un vendedor
     @Transactional(readOnly = true)
-    public List<Subasta> listarPorVendedor(Long vendedorId) {
-        return subastaRepository.findByVendedorId(vendedorId);
+    public List<Subasta> listarPorUsuario(Long vendedorId) {
+        return subastaRepository.findByUsuarioId(vendedorId);
     }
 
     // Obtener subastas por estado
@@ -120,11 +120,11 @@ public class SubastaService {
 
     // Obtener subastas de un vendedor según su estado
     @Transactional(readOnly = true)
-    public List<Subasta> listarPorVendedorYEstado(
+    public List<Subasta> listarPorUsuarioYEstado(
             Long vendedorId,
             EstadoSubasta estado) {
 
-        return subastaRepository.findByVendedorIdAndEstado(
+        return subastaRepository.findByUsuarioIdAndEstado(
                 vendedorId, estado);
     }
 

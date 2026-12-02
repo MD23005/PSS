@@ -30,7 +30,7 @@ public class ProductoService {
         }
 
         producto.setCategoria(categoria);
-        producto.setEn_subasta(false);
+        producto.setenSubasta(false);
         return repo.save(producto);
     }
 
@@ -38,23 +38,23 @@ public class ProductoService {
     public void PonerEnSubasta(Long productoId){
         Producto producto = repo.findById(productoId).orElseThrow(() -> new IllegalArgumentException("El producto no se ha encontrado en su catalogo"));
 
-        if(producto.isEn_subasta()){
+        if(producto.isenSubasta()){
             throw new IllegalStateException("El producto ya se encuentra en subasta");
         }
 
-        producto.setEn_subasta(true);
+        producto.setenSubasta(true);
         repo.save(producto);
     }
 
     @Transactional 
-    public List<Producto> listarProductosPorVendedor(Long vendedorId){
-        List<Producto> productos = repo.findByVendedorId(vendedorId);
+    public List<Producto> listarProductosPorUsuario(Long vendedorId){
+        List<Producto> productos = repo.findByUsuarioId(vendedorId);
         return productos;
     } 
 
     @Transactional 
     public List<Producto> listarTodos(){
-        List<Producto> productos = repo.findByEnSubastaTrue();
+        List<Producto> productos = repo.findByenSubastaTrue();
 
         return productos;
 

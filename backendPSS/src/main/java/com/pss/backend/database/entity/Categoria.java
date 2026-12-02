@@ -19,12 +19,12 @@ public class Categoria {
     private String nombre;
 
     @Column (nullable = false)
-    private boolean is_active = true;
+    private boolean isActive = true;
 
-    public Categoria(Long id, String nombre, boolean is_active) {
+    public Categoria(Long id, String nombre, boolean isActive) {
         this.id = id;
         this.nombre = nombre;
-        this.is_active = is_active;
+        this.isActive = isActive;
     }
 
     public Categoria() {
@@ -46,12 +46,12 @@ public class Categoria {
         this.nombre = nombre;
     }
 
-    public boolean isIs_active() {
-        return is_active;
+    public boolean isisActive() {
+        return isActive;
     }
 
-    public void setIs_active(boolean is_active) {
-        this.is_active = is_active;
+    public void setisActive(boolean isActive) {
+        this.isActive = isActive;
     }
 
     

@@ -12,7 +12,7 @@ import java.util.Optional;
 public interface SubastaRepository extends JpaRepository<Subasta, Long> {
 
     // Buscar subastas de un vendedor
-    List<Subasta> findByVendedorId(Long vendedorId);
+    List<Subasta> findByUsuarioId(Long vendedorId);
 
     // Buscar subastas de un producto
     List<Subasta> findByProductoId(Long productoId);
@@ -21,13 +21,13 @@ public interface SubastaRepository extends JpaRepository<Subasta, Long> {
     List<Subasta> findByEstado(EstadoSubasta estado);
 
     // Buscar subastas de un vendedor por estado
-    List<Subasta> findByVendedorIdAndEstado(
+    List<Subasta> findByUsuarioIdAndEstado(
             Long vendedorId,
             EstadoSubasta estado
     );
 
     // Buscar una subasta por ID y vendedor
-    Optional<Subasta> findByIdAndVendedorId(
+    Optional<Subasta> findByIdAndUsuarioId(
             Long id,
             Long vendedorId
     );

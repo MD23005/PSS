@@ -28,11 +28,11 @@ public class Subasta {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id", nullable = false)
-    private Vendedor vendedor;
+    @JoinColumn(name = "vendedor_id", nullable = false)
+    private Usuario vendedor;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id", nullable = false)
+    @JoinColumn(name = "producto_id", nullable = false)
     private Producto producto;
 
     @Column(nullable = false)
@@ -58,7 +58,7 @@ public class Subasta {
     )
     private List<Oferta> ofertas = new ArrayList<>();
 
-    public Subasta(Long id, Vendedor vendedor, Producto producto, LocalDateTime fechaHoraInicio,
+    public Subasta(Long id, Usuario vendedor, Producto producto, LocalDateTime fechaHoraInicio,
             LocalDateTime fechaHoraFinalizacion, BigDecimal precioInicial, BigDecimal precioActual,
             EstadoSubasta estado, List<Oferta> ofertas) {
         this.id = id;
@@ -83,11 +83,11 @@ public class Subasta {
         this.id = id;
     }
 
-    public Vendedor getVendedor() {
+    public Usuario getUsuario() {
         return vendedor;
     }
 
-    public void setVendedor(Vendedor vendedor) {
+    public void setUsuario(Usuario vendedor) {
         this.vendedor = vendedor;
     }
 

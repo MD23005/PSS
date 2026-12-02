@@ -19,10 +19,10 @@ public interface ChatRepository extends JpaRepository<Chat, Long> {
     List<Chat> findByCompradorIdAndIsActiveTrue(Long compradorId);
 
     // Obtener los chats de un usuario, sin importar su rol
-    List<Chat> findByVendedorIdOrCompradorId(Long vendedorId, Long compradorId);
+     List<Chat> findByVendedor_IdOrComprador_Id(Long vendedorId, Long compradorId);
 
     // Buscar un chat entre un vendedor y un comprador
-    List<Chat> findByVendedorIdAndCompradorIdAndIsActiveTrue(
+    List<Chat> findByVendedor_IdAndComprador_IdAndIsActiveTrue(
             Long vendedorId, Long compradorId);
     
     @Query("""
@@ -30,5 +30,5 @@ public interface ChatRepository extends JpaRepository<Chat, Long> {
         WHERE (c.vendedor.id = :userId OR c.comprador.id = :userId)
         AND c.isActive = true
     """)
-    List<Chat> findChatsByVendedorId(@Param("userId") Long userId);
+    List<Chat> findChatsByUsuarioId(@Param("userId") Long userId);
 }

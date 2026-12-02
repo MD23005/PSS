@@ -20,7 +20,7 @@ public interface OfertaRepository extends JpaRepository<Oferta, Long> {
     List<Oferta> findBySubastaIdOrderByFechaHoraDesc(Long subastaId);
 
     // Obtener todas las ofertas realizadas por un comprador
-    List<Oferta> findByCompradorIdOrderByFechaHoraDesc(Long compradorId);
+    List<Oferta> findByUsuarioIdOrderByFechaHoraDesc(Long compradorId);
 
     // Obtener la oferta más alta de una subasta
     Optional<Oferta> findTopBySubastaIdOrderByMontoDesc(Long subastaId);
@@ -29,7 +29,7 @@ public interface OfertaRepository extends JpaRepository<Oferta, Long> {
     Optional<Oferta> findTopBySubastaIdOrderByFechaHoraDesc(Long subastaId);
 
     // Buscar ofertas de un comprador en una subasta
-    List<Oferta> findBySubastaIdAndCompradorIdOrderByFechaHoraDesc(
+    List<Oferta> findBySubastaIdAndUsuarioIdOrderByFechaHoraDesc(
             Long subastaId,
             Long compradorId
     );

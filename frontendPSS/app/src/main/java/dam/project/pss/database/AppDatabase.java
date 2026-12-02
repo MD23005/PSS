@@ -8,24 +8,30 @@ import androidx.room.RoomDatabase;
 
 import dam.project.pss.data.local.dao.OfertaDao;
 import dam.project.pss.data.local.dao.PendingSyncDao;
-import dam.project.pss.data.local.dao.ProductoDao;
 import dam.project.pss.data.local.dao.SubastaDao;
 import dam.project.pss.data.local.entity.OfertaEntity;
 import dam.project.pss.data.local.entity.PendingSyncEntity;
-import dam.project.pss.data.local.entity.ProductoEntity;
 import dam.project.pss.data.local.entity.SubastaEntity;
-import dam.project.pss.database.dao.VendedorDao;
-import dam.project.pss.database.entity.Vendedor;
+import dam.project.pss.database.dao.CategoriaDao;
+import dam.project.pss.database.dao.ProductoDao;
+import dam.project.pss.database.dao.PujaDao;
+import dam.project.pss.database.dao.UsuarioDao;
+import dam.project.pss.database.entity.Categoria;
+import dam.project.pss.database.entity.Producto;
+import dam.project.pss.database.entity.Puja;
+import dam.project.pss.database.entity.Usuario;
 
 @Database(
     entities = {
-        Vendedor.class,
+        Usuario.class,
+        Producto.class,
+        Puja.class,
         PendingSyncEntity.class,
-        ProductoEntity.class,
         SubastaEntity.class,
-        OfertaEntity.class
+        OfertaEntity.class,
+        Categoria.class
     },
-    version = 4,
+    version = 8,
     exportSchema = false
 )
 public abstract class AppDatabase extends RoomDatabase {
@@ -33,15 +39,19 @@ public abstract class AppDatabase extends RoomDatabase {
     private static final String DATABASE_NAME = "pss_database";
     private static volatile AppDatabase instance;
 
-    public abstract VendedorDao vendedorDao();
-
-    public abstract PendingSyncDao pendingSyncDao();
+    public abstract UsuarioDao usuarioDao();
 
     public abstract ProductoDao productoDao();
+
+    public abstract PujaDao pujaDao();
+
+    public abstract PendingSyncDao pendingSyncDao();
 
     public abstract SubastaDao subastaDao();
 
     public abstract OfertaDao ofertaDao();
+
+    public abstract CategoriaDao categoriaDao();
 
     public static synchronized AppDatabase getInstance(Context context) {
         if (instance == null) {

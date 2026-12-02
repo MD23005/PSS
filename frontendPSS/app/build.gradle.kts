@@ -45,6 +45,9 @@ dependencies {
         exclude(group = "com.android.support")
     }
 
+    // JPA / Persistence annotations support
+    implementation("jakarta.persistence:jakarta.persistence-api:3.1.0")
+
     // Room Database
     implementation(libs.room.runtime)
     annotationProcessor(libs.room.compiler)

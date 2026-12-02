@@ -25,8 +25,8 @@ public class ProductoController {
     }
 
     @GetMapping("/{vendedorId}")
-    public ResponseEntity<List<Producto>> listarProductosVendedor(@PathVariable Long vendedorId){
-        return ResponseEntity.ok(servicio.listarProductosPorVendedor(vendedorId));
+    public ResponseEntity<List<Producto>> listarProductosUsuario(@PathVariable Long vendedorId){
+        return ResponseEntity.ok(servicio.listarProductosPorUsuario(vendedorId));
     }
 
     @GetMapping
