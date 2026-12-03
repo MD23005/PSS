@@ -96,7 +96,7 @@ public class LoginFragment extends Fragment {
             if (result == null) return;
 
             if (result.isSuccess()) {
-                if (result.getData() != null && result.getData().isRequiresOtp() && result.getData().getToken() == null) {
+                if (result.getData() != null && result.getData().isRequiresOtp()) {
                     // Flujo Online: requiere validar OTP enviado al correo
                     showOtpDialog(currentEmail);
                 } else {

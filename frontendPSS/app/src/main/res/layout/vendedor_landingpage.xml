@@ -15,7 +15,7 @@
             android:id="@+id/navigationRail"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:background="#5D459B"
+            android:background="@color/cafe_claro_boton"
             app:headerLayout="@layout/vendedor_header"
             app:itemActiveIndicatorStyle="@style/RailActivePill"
             app:itemIconTint="@color/menu_selected"

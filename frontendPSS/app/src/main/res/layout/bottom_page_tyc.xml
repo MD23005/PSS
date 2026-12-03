@@ -23,7 +23,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:text="TÉRMINOS Y CONDICIONES DE USO"
-        android:textColor="#000000"
+        android:textColor="@color/cafe_oscuro_texto"
         android:textSize="20sp"
         android:textStyle="bold"
         app:layout_constraintStart_toStartOf="parent"
@@ -31,8 +31,9 @@
 
     <!-- ScrollView por si el texto es muy largo -->
     <ScrollView
+        android:id="@+id/scrollViewTerminos"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
+        android:layout_height="250dp"
         android:layout_marginTop="16dp"
         android:layout_marginBottom="16dp"
         app:layout_constraintBottom_toTopOf="@id/btnAceptarTerminos"
@@ -42,18 +43,21 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/terminosYcondiciones"
-            android:textColor="#424242"
+            android:textColor="@color/cafe_oscuro_texto"
             android:textSize="14sp" />
     </ScrollView>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnAceptarTerminos"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="100dp"
         android:text="Aceptar"
         android:textAllCaps="false"
         app:cornerRadius="12dp"
-        app:backgroundTint="#5E35B1"
-        app:layout_constraintBottom_toBottomOf="parent" />
+        app:backgroundTint="@color/cafe_claro_boton"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/scrollViewTerminos" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

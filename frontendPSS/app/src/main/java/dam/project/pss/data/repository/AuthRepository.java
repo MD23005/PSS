@@ -243,7 +243,7 @@ public class AuthRepository {
             }
 
             // Credenciales válidas: indicar que requiere PIN local
-            AuthResponse offlineResponse = new AuthResponse(true, null, "Contraseña correcta. Requiere PIN local.", usuario.getIdNube(), usuario.getRol());
+            AuthResponse offlineResponse = new AuthResponse(false, null, "Contraseña correcta. Requiere PIN local.", usuario.getIdNube(), usuario.getRol());
             AppExecutors.getInstance().mainThread().execute(() ->
                     callback.onResult(Result.success(offlineResponse)));
         });

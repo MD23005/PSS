@@ -3,6 +3,11 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="lila_claro">#E6E0E9</color>
-    <color name="morado_texto">#5E35B1</color>
+    <color name="morado_texto">#3E2723</color>     <!-- Cambiado a café oscuro para contraste -->
     <color name="gris_texto">#5F5F5F</color>
+
+    <!-- Nuevos colores para modo claro solicitados -->
+    <color name="amarillo_claro_fondo">#40FFF9C4</color> <!-- Amarillo claro con 25% de opacidad -->
+    <color name="cafe_oscuro_texto">#3E2723</color>     <!-- Café oscuro para letras -->
+    <color name="cafe_claro_boton">#A1887F</color>      <!-- Café claro para botones -->
 </resources>

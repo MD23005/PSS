@@ -1,13 +1,21 @@
 package dam.project.pss.vendedor;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.ImageView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -24,21 +32,65 @@ import dam.project.pss.database.AppExecutors;
 import dam.project.pss.database.entity.Categoria;
 import dam.project.pss.database.entity.Producto;
 import dam.project.pss.session.SessionManager;
+import dam.project.pss.sync.CategoriaSyncHelper;
 
-public class VendedorArticulosActivity extends AppCompatActivity {
+public class VendedorArticulosFragment extends Fragment {
+
+    private Uri selectedImageUri = null;
+    private ImageView imgPreviewDialog = null;
+    private ActivityResultLauncher<String> imagePickerLauncher;
+
+    public VendedorArticulosFragment() {
+        // Required empty public constructor
+    }
+
+    public static VendedorArticulosFragment newInstance() {
+        return new VendedorArticulosFragment();
+    }
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.vendedor_articulos_fragment);
+        imagePickerLauncher = registerForActivityResult(
+                new ActivityResultContracts.GetContent(),
+                uri -> {
+                    if (uri != null) {
+                        if (getContext() != null) {
+                            try {
+                                requireContext().getContentResolver().takePersistableUriPermission(
+                                        uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                );
+                            } catch (Exception ignored) {
+                            }
+                        }
 
-        FloatingActionButton fabAgregar = findViewById(R.id.fabAgregar);
+                        selectedImageUri = uri;
+                        if (imgPreviewDialog != null) {
+                            imgPreviewDialog.setVisibility(View.VISIBLE);
+                            imgPreviewDialog.setImageURI(uri);
+                        }
+
+                        Toast.makeText(getContext(), "Imagen seleccionada", Toast.LENGTH_SHORT).show();
+                    }
+                }
+        );
+    }
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.vendedor_articulos_fragment, container, false);
+
+        FloatingActionButton fabAgregar = view.findViewById(R.id.fabAgregar);
         if (fabAgregar != null) {
             fabAgregar.setOnClickListener(v -> {
-                LayoutInflater inflater = LayoutInflater.from(this);
-                View dialogView = inflater.inflate(R.layout.vendedor_dialog_agregar_producto, null);
+                if (getContext() == null) return;
+                selectedImageUri = null; // Reset for new dialog
 
-                AlertDialog dialog = new AlertDialog.Builder(this)
+                LayoutInflater dialogInflater = LayoutInflater.from(getContext());
+                View dialogView = dialogInflater.inflate(R.layout.vendedor_dialog_agregar_producto, null);
+
+                AlertDialog dialog = new AlertDialog.Builder(requireContext())
                         .setView(dialogView)
                         .create();
 
@@ -49,17 +101,27 @@ public class VendedorArticulosActivity extends AppCompatActivity {
                 TextInputEditText etNombre = dialogView.findViewById(R.id.etNombre);
                 TextInputEditText etDescripcion = dialogView.findViewById(R.id.etDescripcion);
                 MaterialAutoCompleteTextView actCategoria = dialogView.findViewById(R.id.actCategoria);
+                imgPreviewDialog = dialogView.findViewById(R.id.imgPreview);
+                MaterialButton btnSeleccionarImagen = dialogView.findViewById(R.id.btnSeleccionarImagen);
 
-                // Cargar categorías en el Autocomplete
+                if (btnSeleccionarImagen != null) {
+                    btnSeleccionarImagen.setOnClickListener(viewImg -> imagePickerLauncher.launch("image/*"));
+                }
+
+                // Sincronizar y cargar categorías desde Room y Neon (remoto)
                 AppExecutors.getInstance().diskIO().execute(() -> {
-                    List<Categoria> categoriasList = AppDatabase.getInstance(this).categoriaDao().getAllCategorias();
+                    CategoriaSyncHelper.sincronizarCategorias(requireContext());
+
+                    List<Categoria> categoriasList = AppDatabase.getInstance(requireContext()).categoriaDao().getAllCategorias();
                     List<String> nombresCategorias = new ArrayList<>();
                     if (categoriasList != null && !categoriasList.isEmpty()) {
                         for (Categoria cat : categoriasList) {
-                            nombresCategorias.add(cat.getNombre());
+                            if (cat.isActive()) {
+                                nombresCategorias.add(cat.getNombre());
+                            }
                         }
-                    } else {
-                        // Categorías por defecto si la tabla está vacía
+                    }
+                    if (nombresCategorias.isEmpty()) {
                         nombresCategorias.add("Electrónica");
                         nombresCategorias.add("Ropa y Moda");
                         nombresCategorias.add("Hogar y Cocina");
@@ -68,28 +130,29 @@ public class VendedorArticulosActivity extends AppCompatActivity {
                     }
 
                     AppExecutors.getInstance().mainThread().execute(() -> {
-                        ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                                this,
-                                android.R.layout.simple_dropdown_item_1line,
-                                nombresCategorias
-                        );
-                        actCategoria.setAdapter(adapter);
+                        if (getContext() != null) {
+                            ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                                    requireContext(),
+                                    android.R.layout.simple_dropdown_item_1line,
+                                    nombresCategorias
+                            );
+                            actCategoria.setAdapter(adapter);
+                        }
                     });
                 });
 
                 MaterialButton btnCancelar = dialogView.findViewById(R.id.btnCancelar);
                 if (btnCancelar != null) {
-                    btnCancelar.setOnClickListener(view -> dialog.dismiss());
+                    btnCancelar.setOnClickListener(viewDialog -> dialog.dismiss());
                 }
 
                 MaterialButton btnAgregar = dialogView.findViewById(R.id.btnAgregar);
                 if (btnAgregar != null) {
-                    btnAgregar.setOnClickListener(view -> {
+                    btnAgregar.setOnClickListener(viewDialog -> {
                         String nombre = etNombre.getText() != null ? etNombre.getText().toString().trim() : "";
                         String descripcion = etDescripcion.getText() != null ? etDescripcion.getText().toString().trim() : "";
                         String categoriaNombre = actCategoria.getText() != null ? actCategoria.getText().toString().trim() : "";
 
-                        // Validación: que todo esté lleno en el dialog
                         if (nombre.isEmpty()) {
                             etNombre.setError("Ingrese el nombre del artículo");
                             etNombre.requestFocus();
@@ -106,16 +169,17 @@ public class VendedorArticulosActivity extends AppCompatActivity {
                             return;
                         }
 
-                        int vendedorId = SessionManager.getInstance(this).getLocalUserId();
+                        int vendedorId = SessionManager.getInstance(requireContext()).getLocalUserId();
                         if (vendedorId == -1) {
-                            vendedorId = 1; // ID por defecto para pruebas si no hay sesión activa
+                            vendedorId = 1;
                         }
 
                         int finalVendedorId = vendedorId;
-                        AppExecutors.getInstance().diskIO().execute(() -> {
-                            AppDatabase db = AppDatabase.getInstance(this);
+                        String imageUriStr = selectedImageUri != null ? selectedImageUri.toString() : "default_image_url";
 
-                            // Buscar o insertar categoría si no existe
+                        AppExecutors.getInstance().diskIO().execute(() -> {
+                            AppDatabase db = AppDatabase.getInstance(requireContext());
+
                             List<Categoria> existingCategorias = db.categoriaDao().getAllCategorias();
                             boolean catExists = false;
                             if (existingCategorias != null) {
@@ -130,7 +194,6 @@ public class VendedorArticulosActivity extends AppCompatActivity {
                                 db.categoriaDao().insert(new Categoria(categoriaNombre));
                             }
 
-                            // Crear y guardar Producto usando ProductoDao
                             Producto producto = new Producto(
                                     nombre,
                                     descripcion,
@@ -138,7 +201,7 @@ public class VendedorArticulosActivity extends AppCompatActivity {
                                     0.0,
                                     LocalDate.now().toString(),
                                     "",
-                                    "default_image_url",
+                                    imageUriStr,
                                     "ACTIVA",
                                     finalVendedorId
                             );
@@ -146,8 +209,10 @@ public class VendedorArticulosActivity extends AppCompatActivity {
                             db.productoDao().insert(producto);
 
                             AppExecutors.getInstance().mainThread().execute(() -> {
-                                Toast.makeText(this, "Producto agregado exitosamente", Toast.LENGTH_SHORT).show();
-                                dialog.dismiss();
+                                if (isAdded()) {
+                                    Toast.makeText(requireContext(), "Producto agregado exitosamente", Toast.LENGTH_SHORT).show();
+                                    dialog.dismiss();
+                                }
                             });
                         });
                     });
@@ -156,5 +221,7 @@ public class VendedorArticulosActivity extends AppCompatActivity {
                 dialog.show();
             });
         }
+
+        return view;
     }
 }
