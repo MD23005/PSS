@@ -67,4 +67,8 @@ public class ApiClient {
     public static CategoriaApiService getCategoriaApiService(Context context) {
         return getClient(context).create(CategoriaApiService.class);
     }
+
+    public static ProductoApiService getProductoApiService(Context context) {
+        return getClient(context).create(ProductoApiService.class);
+    }
 }

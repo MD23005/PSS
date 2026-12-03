@@ -1,5 +1,6 @@
 package com.pss.backend.database.service;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -39,5 +40,11 @@ public class CategoriaService {
 
         cat.setisActive(false);
         repository.save(cat);
+    }
+
+    @Transactional 
+    public List<Categoria> listarTodas(){
+        List<Categoria> categorias = repository.findByIsActiveTrue();
+        return categorias;
     }
 }

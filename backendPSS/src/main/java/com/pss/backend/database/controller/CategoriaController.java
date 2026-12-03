@@ -1,5 +1,7 @@
 package com.pss.backend.database.controller;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +17,12 @@ public class CategoriaController {
 
     public CategoriaController(CategoriaService service) {
         this.service = service;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Categoria>> listarCateorias(){
+        List<Categoria> categorias = service.listarTodas();
+        return ResponseEntity.ok(categorias);
     }
 
     // Crear categoría

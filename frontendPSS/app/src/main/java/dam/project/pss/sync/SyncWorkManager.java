@@ -12,6 +12,7 @@ import androidx.work.WorkManager;
 
 import java.util.concurrent.TimeUnit;
 
+import dam.project.pss.sync.workers.ProductoSyncWorker;
 import dam.project.pss.sync.workers.UsuarioSyncWorker;
 
 public class SyncWorkManager {
@@ -24,16 +25,22 @@ public class SyncWorkManager {
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build();
 
-        OneTimeWorkRequest syncRequest = new OneTimeWorkRequest.Builder(UsuarioSyncWorker.class)
+        OneTimeWorkRequest syncRequestUser = new OneTimeWorkRequest.Builder(UsuarioSyncWorker.class)
+                .setConstraints(constraints)
+                .build();
+
+        OneTimeWorkRequest syncRequestProduct = new OneTimeWorkRequest.Builder(ProductoSyncWorker.class)
                 .setConstraints(constraints)
                 .build();
 
         WorkManager.getInstance(context.getApplicationContext())
-                .enqueueUniqueWork(
+                .beginUniqueWork(
                         UNIQUE_IMMEDIATE_WORK_NAME,
                         ExistingWorkPolicy.REPLACE,
-                        syncRequest
-                );
+                        syncRequestUser
+                )
+                .then(syncRequestProduct)
+                .enqueue();
     }
 
     public static void schedulePeriodicSync(Context context) {
