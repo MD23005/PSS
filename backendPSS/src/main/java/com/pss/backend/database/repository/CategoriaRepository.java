@@ -1,3 +1,4 @@
+
 package com.pss.backend.database.repository;
 
 import java.util.List;
@@ -7,7 +8,9 @@ import org.springframework.stereotype.Repository;
 
 import com.pss.backend.database.entity.Categoria;
 
-@Repository 
+@Repository
 public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
-    List<Categoria> findByIsActiveTrue();
+
+    List<Categoria> findByActiveTrue();
 }
+

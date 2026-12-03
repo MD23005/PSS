@@ -1,3 +1,4 @@
+
 package com.pss.backend.database.service;
 
 import java.util.Optional;
@@ -9,7 +10,7 @@ import com.pss.backend.database.repository.CategoriaRepository;
 
 import jakarta.transaction.Transactional;
 
-@Service 
+@Service
 public class CategoriaService {
 
     private final CategoriaRepository repository;
@@ -18,26 +19,27 @@ public class CategoriaService {
         this.repository = repository;
     }
 
-    @Transactional 
-    public Categoria crearCategoria(Categoria categoria, Long id){
-        if(categoria.getNombre().isEmpty()){
+    @Transactional
+    public Categoria crearCategoria(Categoria categoria, Long id) {
+        if (categoria.getNombre() == null || categoria.getNombre().trim().isEmpty()) {
             throw new IllegalArgumentException("El nombre no debe estar vacío");
         }
 
-        categoria.setIs_active(true);
+        categoria.setActive(true);
         return repository.save(categoria);
     }
 
     @Transactional
-    public void eliminarCategoria(Long id){
+    public void eliminarCategoria(Long id) {
         Optional<Categoria> opCategoria = repository.findById(id);
-        if(!opCategoria.isPresent()){
+
+        if (!opCategoria.isPresent()) {
             throw new IllegalArgumentException("Categoria no encontrada");
         }
 
         Categoria cat = opCategoria.get();
 
-        cat.setIs_active(false);
+        cat.setActive(false);
         repository.save(cat);
     }
 }

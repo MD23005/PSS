@@ -28,11 +28,11 @@ public class Subasta {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id", nullable = false)
+    @JoinColumn(name = "vendedor_id", nullable = false)
     private Vendedor vendedor;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id", nullable = false)
+    @JoinColumn(name = "producto_id", nullable = false)
     private Producto producto;
 
     @Column(nullable = false)
@@ -52,15 +52,26 @@ public class Subasta {
     private EstadoSubasta estado;
 
     @OneToMany(
-        mappedBy = "subasta",
-        cascade = CascadeType.ALL,
-        orphanRemoval = true
+            mappedBy = "subasta",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
     )
     private List<Oferta> ofertas = new ArrayList<>();
 
-    public Subasta(Long id, Vendedor vendedor, Producto producto, LocalDateTime fechaHoraInicio,
-            LocalDateTime fechaHoraFinalizacion, BigDecimal precioInicial, BigDecimal precioActual,
-            EstadoSubasta estado, List<Oferta> ofertas) {
+    public Subasta() {
+    }
+
+    public Subasta(
+            Long id,
+            Vendedor vendedor,
+            Producto producto,
+            LocalDateTime fechaHoraInicio,
+            LocalDateTime fechaHoraFinalizacion,
+            BigDecimal precioInicial,
+            BigDecimal precioActual,
+            EstadoSubasta estado,
+            List<Oferta> ofertas
+    ) {
         this.id = id;
         this.vendedor = vendedor;
         this.producto = producto;
@@ -70,9 +81,6 @@ public class Subasta {
         this.precioActual = precioActual;
         this.estado = estado;
         this.ofertas = ofertas;
-    }
-
-    public Subasta() {
     }
 
     public Long getId() {
@@ -146,7 +154,4 @@ public class Subasta {
     public void setOfertas(List<Oferta> ofertas) {
         this.ofertas = ofertas;
     }
-
-    
-
 }

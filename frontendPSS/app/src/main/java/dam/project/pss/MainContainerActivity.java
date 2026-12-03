@@ -1,3 +1,4 @@
+
 package dam.project.pss;
 
 import android.os.Bundle;
@@ -10,12 +11,18 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import dam.project.pss.vendedor_backend.LoginFragment;
 import dam.project.pss.vendedor_backend.RegisterFragment;
 
+import dam.project.pss.comprador_backend.fragments.CompradorLoginFragment;
+import dam.project.pss.comprador_backend.fragments.CompradorRegisterFragment;
+
 public class MainContainerActivity extends AppCompatActivity {
 
     private String rol;
 
+    private BottomNavigationView bottomNavigationView;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+
         super.onCreate(savedInstanceState);
         setContentView(R.layout.main_container);
 
@@ -23,29 +30,70 @@ public class MainContainerActivity extends AppCompatActivity {
             rol = getIntent().getStringExtra("rol");
         }
 
-        BottomNavigationView bottomNavigationView = findViewById(R.id.bottomNavigationView);
+        bottomNavigationView =
+                findViewById(R.id.bottomNavigationView);
 
-        // Cargar por defecto el fragmento de Login
+        // Mostrar el login correspondiente al rol seleccionado.
         if (savedInstanceState == null) {
-            cambiarFragmento(LoginFragment.newInstance(rol));
+            mostrarLogin();
         }
 
-        // Listener para cambiar de fragmento al interactuar con el menú inferior
+        // Navegación inferior.
         bottomNavigationView.setOnItemSelectedListener(item -> {
+
             int itemId = item.getItemId();
+
             if (itemId == R.id.nav_login) {
-                cambiarFragmento(LoginFragment.newInstance(rol));
+
+                mostrarLogin();
                 return true;
+
             } else if (itemId == R.id.nav_registro) {
-                cambiarFragmento(RegisterFragment.newInstance(rol));
+
+                mostrarRegistro();
                 return true;
             }
+
             return false;
         });
     }
 
+    private void mostrarLogin() {
+
+        Fragment fragment;
+
+        if ("comprador".equalsIgnoreCase(rol)) {
+
+            fragment = CompradorLoginFragment.newInstance();
+
+        } else {
+
+            fragment = LoginFragment.newInstance(rol);
+        }
+
+        cambiarFragmento(fragment);
+    }
+
+    private void mostrarRegistro() {
+
+        Fragment fragment;
+
+        if ("comprador".equalsIgnoreCase(rol)) {
+
+            fragment = CompradorRegisterFragment.newInstance();
+
+        } else {
+
+            fragment = RegisterFragment.newInstance(rol);
+        }
+
+        cambiarFragmento(fragment);
+    }
+
     private void cambiarFragmento(Fragment fragment) {
-        getSupportFragmentManager().beginTransaction()
+
+        getSupportFragmentManager()
+                .beginTransaction()
                 .replace(R.id.fragmentContainer, fragment)
                 .commit();
     }

@@ -35,7 +35,6 @@ public class SubastaService {
         this.productoRepository = productoRepository;
     }
 
-    // Crear una subasta
     @Transactional
     public Subasta crearSubasta(
             Long vendedorId,
@@ -52,7 +51,8 @@ public class SubastaService {
                 .orElseThrow(() ->
                         new EntityNotFoundException("Producto no encontrado"));
 
-        if (precioInicial == null || precioInicial.compareTo(BigDecimal.ZERO) <= 0) {
+        if (precioInicial == null ||
+                precioInicial.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException(
                     "El precio inicial debe ser mayor que cero");
         }
@@ -65,6 +65,11 @@ public class SubastaService {
         if (!fechaHoraFinalizacion.isAfter(fechaHoraInicio)) {
             throw new IllegalArgumentException(
                     "La fecha de finalización debe ser posterior al inicio");
+        }
+
+        if (producto.isEnSubasta()) {
+            throw new IllegalStateException(
+                    "El producto ya se encuentra en subasta");
         }
 
         LocalDateTime ahora = LocalDateTime.now();
@@ -89,16 +94,17 @@ public class SubastaService {
         subasta.setFechaHoraFinalizacion(fechaHoraFinalizacion);
         subasta.setEstado(estado);
 
+        producto.setEnSubasta(true);
+        productoRepository.save(producto);
+
         return subastaRepository.save(subasta);
     }
 
-    // Obtener todas las subastas
     @Transactional(readOnly = true)
     public List<Subasta> listarSubastas() {
         return subastaRepository.findAll();
     }
 
-    // Obtener una subasta por ID
     @Transactional(readOnly = true)
     public Subasta obtenerSubasta(Long id) {
         return subastaRepository.findById(id)
@@ -106,19 +112,16 @@ public class SubastaService {
                         new EntityNotFoundException("Subasta no encontrada"));
     }
 
-    // Obtener subastas de un vendedor
     @Transactional(readOnly = true)
     public List<Subasta> listarPorVendedor(Long vendedorId) {
         return subastaRepository.findByVendedorId(vendedorId);
     }
 
-    // Obtener subastas por estado
     @Transactional(readOnly = true)
     public List<Subasta> listarPorEstado(EstadoSubasta estado) {
         return subastaRepository.findByEstado(estado);
     }
 
-    // Obtener subastas de un vendedor según su estado
     @Transactional(readOnly = true)
     public List<Subasta> listarPorVendedorYEstado(
             Long vendedorId,
@@ -128,11 +131,12 @@ public class SubastaService {
                 vendedorId, estado);
     }
 
-    // Cancelar una subasta
     @Transactional
     public Subasta cancelarSubasta(Long id) {
 
-        Subasta subasta = obtenerSubasta(id);
+        Subasta subasta = subastaRepository.findById(id)
+                .orElseThrow(() ->
+                        new EntityNotFoundException("Subasta no encontrada"));
 
         if (subasta.getEstado() == EstadoSubasta.FINALIZADA) {
             throw new IllegalStateException(
@@ -145,6 +149,10 @@ public class SubastaService {
         }
 
         subasta.setEstado(EstadoSubasta.CANCELADA);
+
+        Producto producto = subasta.getProducto();
+        producto.setEnSubasta(false);
+        productoRepository.save(producto);
 
         return subastaRepository.save(subasta);
     }

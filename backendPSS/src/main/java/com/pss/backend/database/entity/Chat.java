@@ -16,7 +16,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="chat")
+@Table(name = "chat")
 public class Chat {
 
     @Id
@@ -37,7 +37,13 @@ public class Chat {
     @Column(name = "is_active", nullable = false)
     private boolean isActive = true;
 
-    public Chat(Long id, Vendedor vendedor, Vendedor comprador, List<Mensaje> mensajes, boolean isActive) {
+    // Constructor vacío requerido por JPA
+    public Chat() {
+    }
+
+    // Constructor completo
+    public Chat(Long id, Vendedor vendedor, Comprador comprador,
+                List<Mensaje> mensajes, boolean isActive) {
         this.id = id;
         this.vendedor = vendedor;
         this.comprador = comprador;
@@ -84,9 +90,4 @@ public class Chat {
     public void setActive(boolean isActive) {
         this.isActive = isActive;
     }
-
-    public Chat() {
-    }
-
-    
 }
