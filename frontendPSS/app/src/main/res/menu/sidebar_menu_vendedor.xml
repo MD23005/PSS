@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_analisis"
+        android:icon="@drawable/analytics_icon"
+        android:title="Analisis" />
+    <item
+        android:id="@+id/nav_chat"
+        android:icon="@drawable/chat_icon"
+        android:title="Chat" />
+    <item
+        android:id="@+id/nav_articulos"
+        android:icon="@drawable/articulos_icon"
+        android:title="Artículos" />
+    <item
+        android:id="@+id/nav_notificaciones"
+        android:icon="@drawable/notificaciones_icon"
+        android:title="Notificaciones" />
+
+    <item
+        android:id="@+id/nav_logout"
+        android:icon="@drawable/logout_icon"
+        android:title="Salir"/>
+</menu>
