@@ -1,11 +1,10 @@
 package com.pss.backend.database.controller;
 
-import com.pss.backend.database.entity.Subasta;
-import com.pss.backend.database.entity.EstadoSubasta;
-import com.pss.backend.database.service.SubastaService;
-
 import com.pss.backend.database.dto.CrearSubastaRequest;
 import com.pss.backend.database.dto.SubastaResponse;
+import com.pss.backend.database.entity.EstadoSubasta;
+import com.pss.backend.database.entity.Subasta;
+import com.pss.backend.database.service.SubastaService;
 
 import jakarta.validation.Valid;
 
@@ -25,7 +24,6 @@ public class SubastaController {
         this.subastaService = subastaService;
     }
 
-    // Crear una subasta
     @PostMapping
     public ResponseEntity<SubastaResponse> crearSubasta(
             @Valid @RequestBody CrearSubastaRequest request) {
@@ -42,36 +40,32 @@ public class SubastaController {
                 .body(convertirDTO(subasta));
     }
 
-    // Listar todas las subastas
     @GetMapping
     public ResponseEntity<List<SubastaResponse>> listarSubastas() {
 
-        List<SubastaResponse> subastas =
-                subastaService.listarSubastas()
-                        .stream()
-                        .map(this::convertirDTO)
-                        .toList();
+        List<SubastaResponse> subastas = subastaService.listarSubastas()
+                .stream()
+                .map(this::convertirDTO)
+                .toList();
 
         return ResponseEntity.ok(subastas);
     }
 
-    // Obtener una subasta por ID
     @GetMapping("/{id}")
     public ResponseEntity<SubastaResponse> obtenerSubasta(
             @PathVariable Long id) {
 
-        Subasta subasta = subastaService.obtenerSubasta(id);
-
-        return ResponseEntity.ok(convertirDTO(subasta));
+        return ResponseEntity.ok(
+                convertirDTO(subastaService.obtenerSubasta(id))
+        );
     }
 
-    // Obtener subastas de un vendedor
     @GetMapping("/vendedor/{vendedorId}")
-    public ResponseEntity<List<SubastaResponse>> listarPorUsuario(
+    public ResponseEntity<List<SubastaResponse>> listarPorVendedor(
             @PathVariable Long vendedorId) {
 
         List<SubastaResponse> subastas =
-                subastaService.listarPorUsuario(vendedorId)
+                subastaService.listarPorVendedor(vendedorId)
                         .stream()
                         .map(this::convertirDTO)
                         .toList();
@@ -79,7 +73,6 @@ public class SubastaController {
         return ResponseEntity.ok(subastas);
     }
 
-    // Obtener subastas por estado
     @GetMapping("/estado/{estado}")
     public ResponseEntity<List<SubastaResponse>> listarPorEstado(
             @PathVariable EstadoSubasta estado) {
@@ -93,15 +86,13 @@ public class SubastaController {
         return ResponseEntity.ok(subastas);
     }
 
-    // Obtener subastas de un vendedor por estado
     @GetMapping("/vendedor/{vendedorId}/estado/{estado}")
-    public ResponseEntity<List<SubastaResponse>> listarPorUsuarioYEstado(
+    public ResponseEntity<List<SubastaResponse>> listarPorVendedorYEstado(
             @PathVariable Long vendedorId,
             @PathVariable EstadoSubasta estado) {
 
         List<SubastaResponse> subastas =
-                subastaService.listarPorUsuarioYEstado(
-                        vendedorId, estado)
+                subastaService.listarPorVendedorYEstado(vendedorId, estado)
                         .stream()
                         .map(this::convertirDTO)
                         .toList();
@@ -109,23 +100,24 @@ public class SubastaController {
         return ResponseEntity.ok(subastas);
     }
 
-    // Cancelar una subasta
     @PatchMapping("/{id}/cancelar")
     public ResponseEntity<SubastaResponse> cancelarSubasta(
             @PathVariable Long id) {
 
-        Subasta subasta = subastaService.cancelarSubasta(id);
-
-        return ResponseEntity.ok(convertirDTO(subasta));
+        return ResponseEntity.ok(
+                convertirDTO(subastaService.cancelarSubasta(id))
+        );
     }
 
-    // Convertir entidad a DTO
     private SubastaResponse convertirDTO(Subasta subasta) {
 
         return new SubastaResponse(
                 subasta.getId(),
-                subasta.getUsuario().getId(),
+                subasta.getVendedor().getId(),
                 subasta.getProducto().getId(),
+                subasta.getProducto().getNombre(),
+                subasta.getProducto().getDescripcion(),
+                subasta.getProducto().getImage_url(),
                 subasta.getPrecioInicial(),
                 subasta.getPrecioActual(),
                 subasta.getFechaHoraInicio(),

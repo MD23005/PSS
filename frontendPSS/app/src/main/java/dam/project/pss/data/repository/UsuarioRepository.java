@@ -176,7 +176,8 @@ public class UsuarioRepository {
                 usuario.getAliasPublico(),
                 rawPassword != null ? rawPassword : usuario.getPassword(),
                 usuario.getDepartamento(),
-                usuario.getImagenDuiUri()
+                usuario.getImagenDuiUri(),
+                usuario.getRol()
         );
     }
 }

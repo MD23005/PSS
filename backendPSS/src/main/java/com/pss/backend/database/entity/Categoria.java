@@ -1,3 +1,4 @@
+
 package com.pss.backend.database.entity;
 
 import jakarta.persistence.Column;
@@ -7,27 +8,27 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-@Entity 
+@Entity
 @Table(name = "categorias")
 public class Categoria {
-    
-    @Id 
+
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column (nullable = false)
+    @Column(nullable = false)
     private String nombre;
 
-    @Column (nullable = false)
-    private boolean isActive = true;
-
-    public Categoria(Long id, String nombre, boolean isActive) {
-        this.id = id;
-        this.nombre = nombre;
-        this.isActive = isActive;
-    }
+    @Column(name = "is_active", nullable = false)
+    private boolean active = true;
 
     public Categoria() {
+    }
+
+    public Categoria(Long id, String nombre, boolean active) {
+        this.id = id;
+        this.nombre = nombre;
+        this.active = active;
     }
 
     public Long getId() {
@@ -46,14 +47,11 @@ public class Categoria {
         this.nombre = nombre;
     }
 
-    public boolean isisActive() {
-        return isActive;
+    public boolean isActive() {
+        return active;
     }
 
-    public void setisActive(boolean isActive) {
-        this.isActive = isActive;
+    public void setActive(boolean active) {
+        this.active = active;
     }
-
-    
-
 }

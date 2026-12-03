@@ -1,3 +1,4 @@
+
 package com.pss.backend.database.entity;
 
 import java.time.LocalDate;
@@ -12,7 +13,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-@Entity 
+@Entity
 @Table(name = "productos")
 public class Producto {
 
@@ -32,21 +33,24 @@ public class Producto {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "vendedor_id", nullable = false)
-    private Usuario vendedor;
+    private Vendedor vendedor;
 
-    @Column(nullable = false)
+    @Column(name = "fecha_subida", nullable = false)
     private LocalDate fecha_subida;
 
-    @Column(nullable = false)
+    @Column(name = "image_url", nullable = false)
     private String image_url;
 
-    @Column(nullable = false)
+    @Column(name = "en_subasta", nullable = false)
     private boolean enSubasta = false;
 
-    // Constrcutores
+    public Producto() {
+    }
 
-    public Producto(Long id, String nombre, String descripcion, Categoria categoria, Usuario vendedor,
-            LocalDate fecha_subida, String image_url, boolean enSubasta) {
+    public Producto(Long id, String nombre, String descripcion,
+                    Categoria categoria, Vendedor vendedor,
+                    LocalDate fecha_subida, String image_url,
+                    boolean enSubasta) {
         this.id = id;
         this.nombre = nombre;
         this.descripcion = descripcion;
@@ -56,12 +60,6 @@ public class Producto {
         this.image_url = image_url;
         this.enSubasta = enSubasta;
     }
-
-    public Producto() {
-    }
-
-    
-    // Setters y getters
 
     public Long getId() {
         return id;
@@ -95,11 +93,11 @@ public class Producto {
         this.categoria = categoria;
     }
 
-    public Usuario getUsuario() {
+    public Vendedor getVendedor() {
         return vendedor;
     }
 
-    public void setUsuario(Usuario vendedor) {
+    public void setVendedor(Vendedor vendedor) {
         this.vendedor = vendedor;
     }
 
@@ -119,13 +117,11 @@ public class Producto {
         this.image_url = image_url;
     }
 
-    public boolean isenSubasta() {
+    public boolean isEnSubasta() {
         return enSubasta;
     }
 
-    public void setenSubasta(boolean enSubasta) {
+    public void setEnSubasta(boolean enSubasta) {
         this.enSubasta = enSubasta;
     }
-
-    
 }

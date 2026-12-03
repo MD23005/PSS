@@ -1,15 +1,19 @@
-package com.pss.backend.database.controller;
 
-import com.pss.backend.database.entity.Oferta;
-import com.pss.backend.database.service.OfertaService;
+ package com.pss.backend.database.controller;
 
 import com.pss.backend.database.dto.CrearOfertaRequest;
 import com.pss.backend.database.dto.OfertaResponse;
+import com.pss.backend.database.entity.Comprador;
+import com.pss.backend.database.entity.Oferta;
+import com.pss.backend.database.repository.CompradorRepository;
+import com.pss.backend.database.service.OfertaService;
 
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,19 +24,26 @@ import java.util.Optional;
 public class OfertaController {
 
     private final OfertaService ofertaService;
+    private final CompradorRepository compradorRepository;
 
-    public OfertaController(OfertaService ofertaService) {
+    public OfertaController(
+            OfertaService ofertaService,
+            CompradorRepository compradorRepository) {
+
         this.ofertaService = ofertaService;
+        this.compradorRepository = compradorRepository;
     }
 
-    // Registrar una oferta
     @PostMapping
     public ResponseEntity<OfertaResponse> registrarOferta(
-            @Valid @RequestBody CrearOfertaRequest request) {
+            @Valid @RequestBody CrearOfertaRequest request,
+            Authentication authentication) {
+
+        Comprador comprador = obtenerCompradorAutenticado(authentication);
 
         Oferta oferta = ofertaService.registrarOferta(
                 request.subastaId(),
-                request.compradorId(),
+                comprador.getId(),
                 request.monto()
         );
 
@@ -40,7 +51,39 @@ public class OfertaController {
                 .body(convertirDTO(oferta));
     }
 
-    // Listar todas las ofertas
+    @GetMapping("/mis-ofertas")
+    public ResponseEntity<List<OfertaResponse>> listarMisOfertas(
+            Authentication authentication) {
+
+        Comprador comprador = obtenerCompradorAutenticado(authentication);
+
+        List<OfertaResponse> ofertas =
+                ofertaService.listarOfertasPorComprador(comprador.getId())
+                        .stream()
+                        .map(this::convertirDTO)
+                        .toList();
+
+        return ResponseEntity.ok(ofertas);
+    }
+
+    @GetMapping("/subasta/{subastaId}/mis-ofertas")
+    public ResponseEntity<List<OfertaResponse>> listarMisOfertasPorSubasta(
+            @PathVariable Long subastaId,
+            Authentication authentication) {
+
+        Comprador comprador = obtenerCompradorAutenticado(authentication);
+
+        List<OfertaResponse> ofertas =
+                ofertaService.listarOfertasPorCompradorYSubasta(
+                        subastaId,
+                        comprador.getId()
+                ).stream()
+                 .map(this::convertirDTO)
+                 .toList();
+
+        return ResponseEntity.ok(ofertas);
+    }
+
     @GetMapping
     public ResponseEntity<List<OfertaResponse>> listarOfertas() {
 
@@ -53,17 +96,15 @@ public class OfertaController {
         return ResponseEntity.ok(ofertas);
     }
 
-    // Obtener una oferta por ID
     @GetMapping("/{id}")
     public ResponseEntity<OfertaResponse> obtenerOferta(
             @PathVariable Long id) {
 
-        Oferta oferta = ofertaService.obtenerOferta(id);
-
-        return ResponseEntity.ok(convertirDTO(oferta));
+        return ResponseEntity.ok(
+                convertirDTO(ofertaService.obtenerOferta(id))
+        );
     }
 
-    // Obtener historial de una subasta
     @GetMapping("/subasta/{subastaId}")
     public ResponseEntity<List<OfertaResponse>> listarPorSubasta(
             @PathVariable Long subastaId) {
@@ -77,13 +118,20 @@ public class OfertaController {
         return ResponseEntity.ok(ofertas);
     }
 
-    // Obtener ofertas de un comprador
     @GetMapping("/comprador/{compradorId}")
-    public ResponseEntity<List<OfertaResponse>> listarPorUsuario(
-            @PathVariable Long compradorId) {
+    public ResponseEntity<List<OfertaResponse>> listarPorComprador(
+            @PathVariable Long compradorId,
+            Authentication authentication) {
+
+        Comprador comprador = obtenerCompradorAutenticado(authentication);
+
+        if (!comprador.getId().equals(compradorId)) {
+            throw new AccessDeniedException(
+                    "No puedes consultar las ofertas de otro comprador");
+        }
 
         List<OfertaResponse> ofertas =
-                ofertaService.listarOfertasPorUsuario(compradorId)
+                ofertaService.listarOfertasPorComprador(comprador.getId())
                         .stream()
                         .map(this::convertirDTO)
                         .toList();
@@ -91,7 +139,6 @@ public class OfertaController {
         return ResponseEntity.ok(ofertas);
     }
 
-    // Obtener oferta más alta de una subasta
     @GetMapping("/subasta/{subastaId}/mayor")
     public ResponseEntity<OfertaResponse> obtenerOfertaMasAlta(
             @PathVariable Long subastaId) {
@@ -104,7 +151,6 @@ public class OfertaController {
         ).orElseGet(() -> ResponseEntity.noContent().build());
     }
 
-    // Obtener última oferta de una subasta
     @GetMapping("/subasta/{subastaId}/ultima")
     public ResponseEntity<OfertaResponse> obtenerUltimaOferta(
             @PathVariable Long subastaId) {
@@ -117,29 +163,60 @@ public class OfertaController {
         ).orElseGet(() -> ResponseEntity.noContent().build());
     }
 
-    // Obtener ofertas de un comprador en una subasta
     @GetMapping("/subasta/{subastaId}/comprador/{compradorId}")
-    public ResponseEntity<List<OfertaResponse>> listarPorUsuarioYSubasta(
+    public ResponseEntity<List<OfertaResponse>> listarPorCompradorYSubasta(
             @PathVariable Long subastaId,
-            @PathVariable Long compradorId) {
+            @PathVariable Long compradorId,
+            Authentication authentication) {
+
+        Comprador comprador = obtenerCompradorAutenticado(authentication);
+
+        if (!comprador.getId().equals(compradorId)) {
+            throw new AccessDeniedException(
+                    "No puedes consultar las ofertas de otro comprador");
+        }
 
         List<OfertaResponse> ofertas =
-                ofertaService.listarOfertasPorUsuarioYSubasta(
-                        subastaId, compradorId)
-                        .stream()
-                        .map(this::convertirDTO)
-                        .toList();
+                ofertaService.listarOfertasPorCompradorYSubasta(
+                        subastaId,
+                        comprador.getId()
+                ).stream()
+                 .map(this::convertirDTO)
+                 .toList();
 
         return ResponseEntity.ok(ofertas);
     }
 
-    // Convertir entidad a DTO
+    private Comprador obtenerCompradorAutenticado(
+            Authentication authentication) {
+
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new AccessDeniedException(
+                    "Debes iniciar sesión para realizar esta operación");
+        }
+
+        boolean esComprador = authentication.getAuthorities()
+                .stream()
+                .anyMatch(authority ->
+                        authority.getAuthority().equals("ROLE_COMPRADOR"));
+
+        if (!esComprador) {
+            throw new AccessDeniedException(
+                    "Esta operación está disponible solamente para compradores");
+        }
+
+        return compradorRepository.findByEmail(authentication.getName())
+                .orElseThrow(() ->
+                        new AccessDeniedException(
+                                "No se encontró el comprador de la sesión"));
+    }
+
     private OfertaResponse convertirDTO(Oferta oferta) {
 
         return new OfertaResponse(
                 oferta.getId(),
                 oferta.getSubasta().getId(),
-                oferta.getUsuario().getId(),
+                oferta.getComprador().getId(),
                 oferta.getMonto(),
                 oferta.getFechaHora()
         );

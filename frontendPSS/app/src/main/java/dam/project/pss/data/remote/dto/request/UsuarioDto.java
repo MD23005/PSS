@@ -12,11 +12,12 @@ public class UsuarioDto {
     private String password;
     private String departamento;
     private String imagenDuiUri;
+    private String rol;
 
     public UsuarioDto() {
     }
 
-    public UsuarioDto(Long id, String nombres, String apellidos, String dui, String telefono, String email, String aliasPublico, String password, String departamento, String imagenDuiUri) {
+    public UsuarioDto(Long id, String nombres, String apellidos, String dui, String telefono, String email, String aliasPublico, String password, String departamento, String imagenDuiUri, String rol) {
         this.id = id;
         this.nombres = nombres;
         this.apellidos = apellidos;
@@ -27,6 +28,7 @@ public class UsuarioDto {
         this.password = password;
         this.departamento = departamento;
         this.imagenDuiUri = imagenDuiUri;
+        this.rol = rol;
     }
 
     public Long getId() {
@@ -107,5 +109,13 @@ public class UsuarioDto {
 
     public void setImagenDuiUri(String imagenDuiUri) {
         this.imagenDuiUri = imagenDuiUri;
+    }
+
+    public String getRol() {
+        return rol;
+    }
+
+    public void setRol(String rol) {
+        this.rol = rol;
     }
 }
